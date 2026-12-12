@@ -168,35 +168,3 @@ if [ "$SELECT_BEST_OVERLAPPING_PASSES" == true ]; then
 else
     log "You should manually remove overlapping passes." "INFO"
 fi
-
-if [ "${ENABLE_EMAIL_SCHEDULE_PUSH}" == "true" ]; then
-  # create annotation to send as subject for email
-  annotation="Scheduled Passes | "
-  if [ "${GROUND_STATION_LOCATION}" != "" ]; then
-    annotation="${annotation}Ground Station: ${GROUND_STATION_LOCATION} | "
-  fi
-  annotation="${annotation}Timezone: $(date '+%Z')"
-
-  log "Generating image of pass list schedule for email" "INFO"
-  pass_image="${NOAA_HOME}/tmp/pass-list.jpg"
-
-  # determine if https or http supported
-  web_addr="http://localhost:${WEBPANEL_PORT}"
-  if [ "$ENABLE_NON_TLS" == "false" ]; then
-    # assume user has enabled TLS
-    web_addr="https://localhost:${WEBPANEL_TLS_PORT}"
-  fi
-  $WKHTMLTOIMG --format jpg --quality 100 $web_addr "${pass_image}" >> $NOAA_LOG 2>&1
-
-  # crop the header (and optionally, satvis iframe, if enabled) out of pass list
-  log "Removing header from pass list image" "INFO"
-  $CONVERT "${pass_image}" -gravity North -chop 0x190 "${pass_image}" >> $NOAA_LOG 2>&1
-
-  if [ "${ENABLE_SATVIS}" == "true" ]; then
-    log "Removing Satvis iFrame from pass list image" "INFO"
-    $CONVERT "${pass_image}" -gravity North -chop 0x510 "${pass_image}" >> $NOAA_LOG 2>&1
-  fi
-
-  log "Emailing pass list schedule to destination address" "INFO"
-  ${PUSH_PROC_DIR}/push_email.sh "${EMAIL_PUSH_ADDRESS}" "${pass_image}" "${annotation}"
-fi

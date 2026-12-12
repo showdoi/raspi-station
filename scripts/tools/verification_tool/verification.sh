@@ -224,7 +224,7 @@ loggit "INFO" "*** Checking required PIP packages ***"
 loggit "INFO" "*************************************************"
 
 pip list > ${PIP_LOG}
-for pip_package in envbash facebook pysqlite;
+for pip_package in envbash pysqlite;
 do 
   v_result=$(cat ${PIP_LOG} | grep ${pip_package});
   if [[ ${v_result} ]]; then

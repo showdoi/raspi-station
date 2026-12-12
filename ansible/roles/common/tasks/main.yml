@@ -16,7 +16,4 @@
 
 # ramfs setup
 - include_tasks: ramfs.yml
-
-#social media and email
-- include_tasks: social_media.yml
 ...

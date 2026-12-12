@@ -162,7 +162,6 @@ if [ "${SUN_ELEV}" -gt "${SUN_MIN_ELEV}" ]; then daylight=1; fi
 # TODO: Fix this up - this conditional selection is a massive bit of complexity that
 #       needs to be handled, but in the interest of not breaking everything (at least in
 #       the first round), keeping it simple.
-push_file_list=""
 spectrogram=0
 polar_az_el=0
 polar_direction=0
@@ -209,13 +208,7 @@ if [[ "$METEOR_DECODER" == "meteordemod" ]]; then
     ${IMAGE_PROC_DIR}/meteor_normalize_annotate.sh "$new_filename" "${IMAGE_FILE_BASE}-${image_filename%.jpg}.jpg" $METEOR_IMAGE_QUALITY >> $NOAA_LOG 2>&1
     ${IMAGE_PROC_DIR}/thumbnail.sh 300 "${IMAGE_FILE_BASE}-${image_filename%.jpg}.jpg" "${IMAGE_THUMB_BASE}-${image_filename%.jpg}.jpg" >> $NOAA_LOG 2>&1
     rm "$new_filename"
-    push_file_list="$push_file_list ${IMAGE_FILE_BASE}-${image_filename%.jpg}.jpg"
   done
-
-  if [ "${CONTRIBUTE_TO_COMMUNITY_COMPOSITES}" == "true" ]; then
-    log "Contributing images for creating community composites" "INFO"
-    curl -F "file=@${RAMFS_AUDIO_BASE}.s" "${CONTRIBUTE_TO_COMMUNITY_COMPOSITES_URL}/meteor" >> $NOAA_LOG 2>&1
-  fi
 
   if [ "$DELETE_METEOR_AUDIO" == true ]; then
     log "Deleting audio files" "INFO"
@@ -274,15 +267,9 @@ elif [[ "$METEOR_DECODER" == "satdump" ]]; then
     ${IMAGE_PROC_DIR}/meteor_normalize_annotate.sh "$path/MSU-MR (Filled)/$new_name" "${IMAGE_FILE_BASE}-${new_name%.png}.jpg" $METEOR_IMAGE_QUALITY >> $NOAA_LOG 2>&1
     ${IMAGE_PROC_DIR}/thumbnail.sh 300 "${IMAGE_FILE_BASE}-${new_name%.png}.jpg" "${IMAGE_THUMB_BASE}-${new_name%.png}.jpg" >> $NOAA_LOG 2>&1
     rm "$path/MSU-MR (Filled)/$new_name" >> $NOAA_LOG 2>&1
-    push_file_list="$push_file_list ${IMAGE_FILE_BASE}-${new_name%.png}.jpg"
   done
   rm -r "MSU-MR (Filled)" >> $NOAA_LOG 2>&1
   rm -r "MSU-MR" >> $NOAA_LOG 2>&1
-
-  if [ "${CONTRIBUTE_TO_COMMUNITY_COMPOSITES}" == "true" ]; then
-    log "Contributing images for creating community composites" "INFO"
-    curl -F "file=@${RAMFS_AUDIO_BASE}.cadu" "${CONTRIBUTE_TO_COMMUNITY_COMPOSITES_URL}/meteor" >> $NOAA_LOG 2>&1
-  fi
 
   if [ "$DELETE_METEOR_AUDIO" == true ]; then
     log "Deleting audio files" "INFO"
@@ -302,24 +289,6 @@ fi
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 if [ -n "$(find /srv/images -maxdepth 1 -type f -name "$(basename "$IMAGE_FILE_BASE")*.jpg" -print -quit)" ]; then
-
-  # determine if auto-gain is set - handles "0" and "0.0" floats
-  gain=$GAIN
-  if [ $(echo "$GAIN==0"|bc) -eq 1 ]; then
-    gain='Automatic'
-  fi
-
-  # create push annotation string (annotation in the email subject, discord text, etc.)
-  # note this is NOT the annotation on the image, which is driven by the config/annotation/annotation.html.j2 file
-  push_annotation=""
-  if [ "${GROUND_STATION_LOCATION}" != "" ]; then
-    push_annotation="Ground Station: ${GROUND_STATION_LOCATION}"
-  fi
-  push_annotation="${push_annotation} ${SAT_NAME} ${capture_start} "
-  push_annotation="${push_annotation} Max Elev: ${SAT_MAX_ELEVATION}° ${PASS_SIDE}"
-  push_annotation="${push_annotation} Sun Elevation: ${SUN_ELEV}°"
-  push_annotation="${push_annotation} Gain: ${gain}"
-  push_annotation="${push_annotation} | ${PASS_DIRECTION}"
 
   meteor_suffixes=(
       '-MSA_corrected.jpg'
@@ -357,7 +326,7 @@ if [ -n "$(find /srv/images -maxdepth 1 -type f -name "$(basename "$IMAGE_FILE_B
       fi
   done
 
-  log "Some images were produced, let's push them to the database and social media" "INFO"
+  log "Some images were produced, inserting them into the database" "INFO"
   if [[ "${PRODUCE_POLAR_AZ_EL}" == "true" ]]; then
     log "Producing polar graph of azimuth and elevation for pass" "INFO"
     polar_az_el=1
@@ -414,84 +383,6 @@ if [ -n "$(find /srv/images -maxdepth 1 -type f -name "$(basename "$IMAGE_FILE_B
                     );" >> $NOAA_LOG 2>&1
 
 
-  # handle Pushover pushing if enabled
-  if [ "${ENABLE_PUSHOVER_PUSH}" == "true" ]; then
-    pushover_push_annotation=""
-    #if [ "${GROUND_STATION_LOCATION}" != "" ]; then
-    #  pushover_push_annotation="Ground Station: ${GROUND_STATION_LOCATION}<br/>"
-    #fi
-    pushover_push_annotation="${pushover_push_annotation}<b>Start: </b>${capture_start}<br/>"
-    pushover_push_annotation="${pushover_push_annotation}<b>Max Elev: </b>${SAT_MAX_ELEVATION}° ${PASS_SIDE}<br/>"
-    #pushover_push_annotation="${pushover_push_annotation}<b>Sun Elevation: </b>${SUN_ELEV}°<br/>"
-    #pushover_push_annotation="${pushover_push_annotation}<b>Gain: </b>${gain} | ${PASS_DIRECTION}<br/>"
-    pushover_push_annotation="${pushover_push_annotation} <a href=${PUSHOVER_LINK_URL}?pass_id=${pass_id}>BROWSER LINK</a>";
-
-    log "Call pushover script with push_file_list: $push_file_list" "INFO"
-    ${PUSH_PROC_DIR}/push_pushover.sh "${pushover_push_annotation}" "${SAT_NAME}" "$push_file_list" >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Slack pushing if enabled
-  if [ "${ENABLE_SLACK_PUSH}" == "true" ]; then
-    ${PUSH_PROC_DIR}/push_slack.sh "${push_annotation} <${SLACK_LINK}?pass_id=${pass_id}>\n" $push_file_list >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Twitter pushing if enabled
-  if [ "${ENABLE_TWITTER_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Twitter" "INFO"
-    ${PUSH_PROC_DIR}/push_twitter.sh "${push_annotation}" $push_file_list >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Facebook pushing if enabled
-  if [ "${ENABLE_FACEBOOK_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Facebook" "INFO"
-    python3 ${PUSH_PROC_DIR}/push_facebook.py "${push_annotation}" "${push_file_list}" >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Mastodon pushing if enabled
-  if [ "${ENABLE_MASTODON_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Mastodon" "INFO"
-    python3 $PUSH_PROC_DIR}/push_mastodon.py "${push_annotation}" ${push_file_list} >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Bluesky pushing if enabled
-  if [ "${ENABLE_BLUESKY_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Bluesky" "INFO"
-    python3 ${PUSH_PROC_DIR}/push_bluesky.py "${push_annotation}" ${push_file_list} >> $NOAA_LOG 2>&1
-  fi
-
-  # handle Instagram pushing if enabled
-  if [ "${ENABLE_INSTAGRAM_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Instagram" "INFO"
-    $CONVERT "${IMAGE_FILE_BASE}${suffix}" -resize "1080x1350>" -gravity center -background black -extent 1080x1350 "${IMAGE_FILE_BASE}-instagram.jpg"
-    python3 ${PUSH_PROC_DIR}/push_instagram.py "${push_annotation}" $(sed 's|/srv/images/||' <<< "${IMAGE_FILE_BASE}-instagram.jpg") ${WEB_SERVER_NAME} >> $NOAA_LOG 2>&1
-    rm "${IMAGE_FILE_BASE}-instagram.jpg"
-  fi
-
-  # handle Matrix pushing if enabled
-  if [ "${ENABLE_MATRIX_PUSH}" == "true" ]; then
-    log "Pushing image enhancements to Matrix" "INFO"
-    ${PUSH_PROC_DIR}/push_matrix.sh "${push_annotation}" $push_file_list >> $NOAA_LOG 2>&1
-  fi
-
-  # handle email pushing if enabled
-  if [ "$ENABLE_EMAIL_PUSH" == "true" ]; then
-    log "Emailing images" "INFO"
-    for i in $push_file_list
-    do
-      ${PUSH_PROC_DIR}/push_email.sh "${EMAIL_PUSH_ADDRESS}" "$i" "${push_annotation}" >> $NOAA_LOG 2>&1
-    done
-  fi
-
-  # handle Discord pushing if enabled
-  if [ "${ENABLE_DISCORD_PUSH}" == "true" ]; then
-    log "Pushing images to Discord" "INFO"
-    for i in $push_file_list
-    do
-      ${PUSH_PROC_DIR}/push_discord.sh "$DISCORD_METEOR_WEBHOOK" "$i" "${push_annotation}" >> $NOAA_LOG 2>&1
-    done
-  fi
-else
-  log "No images found, not pushing anything" "INFO"
 fi
 
 # calculate and report total time for capture
