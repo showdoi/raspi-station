@@ -19,6 +19,11 @@
         <div class="recording-card-head">
           <span class="mode-badge mode-{{ recording.target_category }}">{{ recording.target_category }}</span>
           <span class="recording-mode">{{ recording.signal_mode }}</span>
+          {% if recording.audio_path %}
+            <span class="format-badge format-ogg">{{ lang['archived_ogg'] }}</span>
+          {% elseif recording.raw_audio_path %}
+            <span class="format-badge format-wav">{{ lang['retained_wav'] }}</span>
+          {% endif %}
         </div>
 
         <h5 class="recording-title">
@@ -30,6 +35,10 @@
           <div>{{ lang['max_elev'] }}: {{ recording.max_elev }}°</div>
           <div>{{ lang['frequency'] }}: {% if recording.downlink_freq != null %}{{ recording.downlink_freq }} MHz{% else %}—{% endif %}</div>
           <div>{{ lang['duration'] }}: {% if recording.audio_duration_sec != null %}{{ recording.audio_duration_sec }} s{% else %}—{% endif %}</div>
+          <div>{{ lang['audio_format'] }}: {% if recording.audio_path %}OGG{% elseif recording.raw_audio_path %}WAV{% else %}—{% endif %}</div>
+          {% if recording.wav_expires_at %}
+            <div>{{ lang['wav_expires_at'] }}: {{ recording.wav_expires_at|date(constant('Config\\Config::DATETIME_FORMAT')) }}</div>
+          {% endif %}
         </div>
 
         {% if recording.spectrogram_path %}

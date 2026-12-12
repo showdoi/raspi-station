@@ -29,6 +29,10 @@
             <span class="weather-value">{{ weather.wind_speed }} km/h</span>
           </div>
           <div class="weather-item">
+            <span class="weather-label">{{ lang['wind_direction'] }}</span>
+            <span class="weather-value">{% if weather.wind_direction != null %}{{ weather.wind_direction }}°{% else %}—{% endif %}</span>
+          </div>
+          <div class="weather-item">
             <span class="weather-label">{{ lang['pressure'] }}</span>
             <span class="weather-value">{{ weather.pressure }} hPa</span>
           </div>
@@ -43,7 +47,14 @@
   {% if next_pass %}
     <div class="next-pass-banner">
       <i class="fa fa-hourglass-start"></i>
+      <span class="mode-badge mode-{{ next_pass.target_category|default('weather') }}">{{ next_pass.target_category|default('weather') }}</span>
       <span>{{ lang['next_pass'] }}: {{ next_pass.sat_name }}</span>
+      {% if next_pass.signal_mode %}
+        <span class="recording-mode">{{ next_pass.signal_mode }}</span>
+      {% endif %}
+      {% if next_pass.downlink_freq != null %}
+        <span class="next-pass-time">{{ next_pass.downlink_freq }} MHz</span>
+      {% endif %}
       <span class="next-pass-time">{{ next_pass.pass_start|date(constant('Config\\Config::DATETIME_FORMAT')) }}</span>
       <span class="next-pass-elev">{{ next_pass.max_elev }}°</span>
     </div>

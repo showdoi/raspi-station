@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+  <link rel="stylesheet" type="text/css" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" type="text/css" href="/assets/css/recordings.css">
+{% endblock %}
+
+{% block body %}
+<div class="station-header">
+  <div class="station-title-block">
+    <h1>{{ lang['configured_targets'] }}</h1>
+    <p class="station-subtitle">{{ lang['targets_description'] }}</p>
+  </div>
+
+  <div class="weather-card">
+    <div class="weather-card-title">{{ lang['audio_settings'] }}</div>
+    <div class="weather-grid">
+      <div class="weather-item">
+        <span class="weather-label">{{ lang['sample_rate'] }}</span>
+        <span class="weather-value">{% if audio_settings.sample_rate %}{{ audio_settings.sample_rate }} Hz{% else %}—{% endif %}</span>
+      </div>
+      <div class="weather-item">
+        <span class="weather-label">{{ lang['wav_retention'] }}</span>
+        <span class="weather-value">{% if audio_settings.wav_retention_minutes %}{{ audio_settings.wav_retention_minutes }} min{% else %}—{% endif %}</span>
+      </div>
+      <div class="weather-item">
+        <span class="weather-label">{{ lang['ogg_quality'] }}</span>
+        <span class="weather-value">{% if audio_settings.ogg_quality is defined and audio_settings.ogg_quality != null %}{{ audio_settings.ogg_quality }}{% else %}—{% endif %}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if targets|length <= 0 %}
+  <div class="empty-recording">{{ lang['no_targets'] }}</div>
+{% else %}
+  <div class="targets-table-wrap">
+    <table class="table table-bordered table-sm table-striped" id="targets">
+      <thead class="thead-dark">
+        <tr class="text-center">
+          <th scope="col">{{ lang['satellite'] }}</th>
+          <th scope="col">{{ lang['mode'] }}</th>
+          <th scope="col">{{ lang['frequency'] }}</th>
+          <th scope="col">{{ lang['tle_name'] }}</th>
+          <th scope="col">{{ lang['tle_file'] }}</th>
+          <th scope="col">{{ lang['min_elevation'] }}</th>
+          <th scope="col">{{ lang['device_id'] }}</th>
+          <th scope="col">{{ lang['gain'] }}</th>
+          <th scope="col">{{ lang['freq_offset'] }}</th>
+          <th scope="col">{{ lang['bias_tee'] }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for target in targets %}
+          <tr>
+            <td>
+              <span class="mode-badge mode-{{ target.category|default('weather') }}">{{ target.category|default('weather') }}</span>
+              <strong>{{ target.name }}</strong>
+            </td>
+            <td class="text-center">{{ target.signal_mode|default('—') }}</td>
+            <td class="text-center">{% if target.downlink_freq != null %}{{ target.downlink_freq }} MHz{% else %}—{% endif %}</td>
+            <td>{{ target.tle_name|default('—') }}</td>
+            <td>{{ target.tle_file|default('—') }}</td>
+            <td class="text-center">{% if target.min_elevation != null %}{{ target.min_elevation }}°{% else %}—{% endif %}</td>
+            <td class="text-center">{{ target.sdr_device_id|default(0) }}</td>
+            <td class="text-center">{% if target.gain != null %}{{ target.gain }}{% else %}—{% endif %}</td>
+            <td class="text-center">{% if target.freq_offset != null %}{{ target.freq_offset }}{% else %}0{% endif %}</td>
+            <td class="text-center">{{ target.bias_tee ? lang['enabled'] : lang['disabled'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

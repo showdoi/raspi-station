@@ -15,6 +15,7 @@ The `radio_targets` list in `config/settings.yml` defines ISS and amateur satell
 
 ## Configuration notes
 
+- The Webpanel `/targets` page reads the same `radio_targets` list and shows each target's category, mode, downlink, TLE name, TLE group, minimum elevation, SDR device, gain, offset, and bias-tee setting alongside the audio retention and OGG quality settings.
 - `tle_name` must match the first line of the matching TLE entry downloaded from the CelesTrak amateur group.
 - `signal_mode: fm_voice` records with FM demodulation; `signal_mode: ssb_cw` records with USB demodulation.
 - This station receives only. Uplink frequencies, uplink CTCSS tones, and transmitter settings are intentionally omitted.
