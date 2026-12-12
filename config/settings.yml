@@ -283,6 +283,9 @@ disable_at_mail: false
 # ISS and amateur satellite audio recording configuration.
 # Each target is scheduled independently; weather NOAA/Meteor passes use
 # the existing satellite configuration above.
+# Downlink frequencies are nominal center frequencies; verify the latest AMSAT
+# status before enabling each target. This station receives only, so uplink
+# CTCSS tones and uplink frequencies are not configured here.
 radio_targets:
   - category: ISS
     name: ISS
@@ -295,12 +298,71 @@ radio_targets:
     gain: 29.7
     freq_offset: 0
     bias_tee: false
+
+  # FM voice / repeater amateur satellites.
   - category: amateur
-    name: Amateur Satellite
-    tle_name: AO-XX
+    name: SO-50
+    tle_name: SAUDISAT 1C (SO-50)
     tle_file: amateur.txt
-    downlink_freq: 435.000
+    downlink_freq: 436.795
     signal_mode: fm_voice
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+  - category: amateur
+    name: AO-123
+    tle_name: ASRTU-1 (AO-123)
+    tle_file: amateur.txt
+    downlink_freq: 435.400
+    signal_mode: fm_voice
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+  - category: amateur
+    name: AO-91
+    tle_name: RADFXSAT (FOX-1B)
+    tle_file: amateur.txt
+    downlink_freq: 145.960
+    signal_mode: fm_voice
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+
+  # Linear SSB/CW transponders; the receive script selects USB for these modes.
+  - category: amateur
+    name: AO-7
+    tle_name: OSCAR 7 (AO-7)
+    tle_file: amateur.txt
+    downlink_freq: 145.950
+    signal_mode: ssb_cw
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+  - category: amateur
+    name: FO-29
+    tle_name: JAS-2 (FO-29)
+    tle_file: amateur.txt
+    downlink_freq: 435.850
+    signal_mode: ssb_cw
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+  - category: amateur
+    name: AO-73
+    tle_name: FUNCUBE-1 (AO-73)
+    tle_file: amateur.txt
+    downlink_freq: 145.960
+    signal_mode: ssb_cw
     min_elevation: 30
     sdr_device_id: 0
     gain: 29.7

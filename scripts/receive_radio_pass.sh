@@ -56,11 +56,16 @@ if [ "${BIAS_TEE}" == "true" ]; then
   BIAS_ARG="-B 1"
 fi
 
+DEMOD_MODE="fm"
+if [ "${SIGNAL_MODE}" == "ssb_cw" ]; then
+  DEMOD_MODE="usb"
+fi
+
 log "Starting radio recording: ${TARGET_NAME} ${SIGNAL_MODE} ${DOWNLINK_FREQ} MHz for ${TIMER}s" "INFO"
 
 $RTL_FM -d "${DEVICE_ID}" \
   -f "${DOWNLINK_FREQ}"M \
-  -M fm \
+  -M "${DEMOD_MODE}" \
   -s "${RADIO_AUDIO_SAMPLE_RATE}" \
   -g "${GAIN}" \
   -p "${FREQ_OFFSET}" \
