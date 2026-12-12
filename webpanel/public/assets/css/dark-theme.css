@@ -1,0 +1,344 @@
+/* Dark glass dashboard theme for the SDR receive station webpanel. */
+
+body.station-dark {
+  --bg: #0b1220;
+  --panel: rgba(255, 255, 255, 0.075);
+  --panel-strong: rgba(255, 255, 255, 0.11);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #eef4ff;
+  --muted: #9fb0c8;
+  --cyan: #38d9ff;
+  --violet: #8b7cff;
+  --green: #42d9a6;
+  --amber: #ffcf6b;
+  --orange: #ff9d76;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(56, 217, 255, 0.18), transparent 32%),
+    radial-gradient(circle at 82% 12%, rgba(139, 124, 255, 0.22), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(66, 217, 166, 0.12), transparent 35%),
+    var(--bg);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+body.station-dark::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at center, black, transparent 80%);
+  pointer-events: none;
+}
+
+body.station-dark .container {
+  position: relative;
+  max-width: 1260px;
+}
+
+/* Top navigation */
+
+body.station-dark header .navbar {
+  max-width: 1260px;
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 20px;
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+body.station-dark .nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  margin-right: 1.25rem;
+  white-space: nowrap;
+}
+
+body.station-dark .nav-brand::before {
+  content: "R";
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #08121f;
+  box-shadow: 0 10px 24px rgba(56, 217, 255, 0.25);
+}
+
+body.station-dark header ul.navbar-nav {
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+body.station-dark header ul.navbar-nav li a {
+  color: var(--muted);
+  border-bottom: 0 !important;
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem !important;
+  margin: 0;
+}
+
+body.station-dark header ul.navbar-nav li.active a,
+body.station-dark header ul.navbar-nav li a:hover {
+  color: #08121f;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  font-weight: 700;
+}
+
+body.station-dark header span.navbar-text.timezone {
+  color: var(--muted);
+}
+
+body.station-dark footer {
+  color: var(--muted);
+}
+
+/* Shared glass cards */
+
+body.station-dark .weather-card,
+body.station-dark .stat-card,
+body.station-dark .detail-card,
+body.station-dark .recording-card,
+body.station-dark .image-card,
+body.station-dark .table-card,
+body.station-dark .targets-table-wrap,
+body.station-dark .card.bg-light {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+body.station-dark .weather-label,
+body.station-dark .station-subtitle,
+body.station-dark .stat-label,
+body.station-dark .recording-meta,
+body.station-dark .detail-table td:first-child,
+body.station-dark th {
+  color: var(--muted);
+}
+
+body.station-dark .weather-value,
+body.station-dark .stat-value,
+body.station-dark .recording-title,
+body.station-dark .card-title {
+  color: var(--text);
+}
+
+/* Passes dashboard layout */
+
+body.station-dark .station-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 1rem;
+}
+
+body.station-dark .next-pass-banner {
+  background: rgba(56, 217, 255, 0.1);
+  border: 1px solid rgba(56, 217, 255, 0.22);
+  color: var(--text);
+}
+
+body.station-dark .weather-grid {
+  gap: 0.85rem;
+}
+
+body.station-dark .weather-item,
+body.station-dark .stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+body.station-dark .targets-table-wrap {
+  padding: 1rem;
+}
+
+body.station-dark .empty-recording {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+body.station-dark .page-count-summary {
+  color: var(--muted);
+}
+
+/* Tables */
+
+body.station-dark table {
+  color: #d9e5f6;
+}
+
+body.station-dark th {
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+body.station-dark td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d9e5f6;
+}
+
+body.station-dark tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.station-dark table#passes tr.date-separator td,
+body.station-dark table#admin-pass-list tr.date-separator td {
+  background-color: rgba(56, 217, 255, 0.12) !important;
+  color: var(--text);
+}
+
+/* Target and recording badges */
+
+body.station-dark .mode-badge {
+  background: rgba(233, 236, 239, 0.12);
+  color: var(--text);
+}
+
+body.station-dark .mode-weather {
+  background: rgba(56, 217, 255, 0.15);
+  color: var(--cyan);
+}
+
+body.station-dark .mode-iss {
+  background: rgba(255, 157, 118, 0.16);
+  color: var(--orange);
+}
+
+body.station-dark .mode-amateur {
+  background: rgba(66, 217, 166, 0.15);
+  color: var(--green);
+}
+
+body.station-dark .format-wav {
+  background: rgba(255, 207, 107, 0.16);
+  color: var(--amber);
+}
+
+body.station-dark .format-ogg {
+  background: rgba(139, 124, 255, 0.18);
+  color: #c6bdff;
+}
+
+/* Recording cards and audio */
+
+body.station-dark .recording-meta {
+  gap: 0.35rem;
+}
+
+body.station-dark .recording-spectrogram {
+  background: #111827;
+}
+
+body.station-dark .recording-audio,
+body.station-dark .detail-audio {
+  width: 100%;
+  background: #111b2d;
+  border-radius: 14px;
+}
+
+body.station-dark .recording-audio::-webkit-media-controls-panel,
+body.station-dark .detail-audio::-webkit-media-controls-panel {
+  background: #111b2d;
+  color: var(--text);
+}
+
+body.station-dark .status-completed {
+  color: var(--green);
+}
+
+/* Captures cards */
+
+body.station-dark .image-card .card-body {
+  background: transparent;
+}
+
+body.station-dark .image-card p {
+  color: var(--muted);
+}
+
+/* Admin navigation, tables, modals, and buttons */
+
+body.station-dark .nav-tabs .nav-link {
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+}
+
+body.station-dark .nav-tabs .nav-link.active {
+  color: var(--cyan);
+  background: var(--panel);
+}
+
+body.station-dark .modal-content {
+  background: #111b2d;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+body.station-dark .modal-header,
+body.station-dark .modal-footer {
+  border-color: var(--line);
+}
+
+body.station-dark .btn-secondary {
+  background: #273449;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+body.station-dark .alert-success {
+  background: rgba(66, 217, 166, 0.14);
+  border-color: rgba(66, 217, 166, 0.28);
+  color: var(--green);
+}
+
+body.station-dark .alert-danger {
+  background: rgba(220, 53, 69, 0.16);
+  border-color: rgba(220, 53, 69, 0.32);
+  color: #ffb3ba;
+}
+
+/* Responsive layout */
+
+@media (max-width: 980px) {
+  body.station-dark .station-header,
+  body.station-dark .recordings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  body.station-dark .station-header,
+  body.station-dark .weather-grid,
+  body.station-dark .recordings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.station-dark header .navbar {
+    flex-wrap: wrap;
+  }
+
+  body.station-dark header ul.navbar-nav {
+    width: 100%;
+    overflow-x: auto;
+  }
+}

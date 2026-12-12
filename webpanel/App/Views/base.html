@@ -15,14 +15,16 @@
                            integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css"
                            integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="/assets/css/dark-theme.css">
 
     <title>Raspberry NOAA V2</title>
 
     <link rel="shortcut icon" href="/assets/web_img/favicon.ico" type="image/x-icon"/>
   </head>
-  <body>
+  <body class="station-dark">
     <header class="mb-3">
       <div class="navbar navbar-expand navbar-dark bg-dark">
+        <span class="nav-brand">raspi-station</span>
         <ul class="navbar-nav mr-auto">
           <li class="nav-item {% if page == 'passes' %} active {% endif %}">
             <a class="nav-link" href="/passes">{{ lang['passes'] }}</a>
