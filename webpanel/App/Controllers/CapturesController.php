@@ -16,7 +16,9 @@ class CapturesController extends \Lib\Controller {
     if ($page_number > $total_pages) $page_number = $total_pages;
 
     $capture->getList($page_number, Config::CAPTURES_PER_PAGE);
+    $stats = $capture->getStats();
     $args = array_merge($args, array('capture' => $capture,
+                                     'stats' => $stats,
                                      'cur_page' => $page_number,
                                      'page_count' => $total_pages));
 

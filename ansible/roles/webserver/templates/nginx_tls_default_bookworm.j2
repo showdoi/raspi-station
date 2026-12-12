@@ -31,6 +31,10 @@ server {
     alias /srv/images/$1;
   }
 
+  location ~ /audio/(.*) {
+    alias /srv/audio/$1;
+  }
+
   location ~ /videos/(.*) {
     alias /srv/videos/$1;
   }

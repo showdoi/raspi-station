@@ -49,6 +49,20 @@ class Capture extends \Lib\Model {
     return ceil($decoded_passes/$images_per_page);
   }
 
+  # get summary statistics for the cloud image archive
+  public function getStats() {
+    $stats = [];
+    $stats['total'] = (int)$this->db_conn->querySingle("SELECT count() FROM decoded_passes;");
+    $stats['satellites'] = (int)$this->db_conn->querySingle("SELECT count(DISTINCT predict_passes.sat_name)
+                                             FROM decoded_passes
+                                             INNER JOIN predict_passes
+                                               ON predict_passes.pass_start = decoded_passes.pass_start;");
+    $stats['latest_pass_start'] = $this->db_conn->querySingle("SELECT max(pass_start) FROM decoded_passes;");
+    $stats['day_count'] = (int)$this->db_conn->querySingle("SELECT count() FROM decoded_passes WHERE daylight_pass = 1;");
+    $stats['night_count'] = (int)$this->db_conn->querySingle("SELECT count() FROM decoded_passes WHERE daylight_pass = 0;");
+    return $stats;
+  }
+
   # get the enhancements for the particular capture
   public function getEnhancements($id) {
     $query = $this->db_conn->prepare('SELECT daylight_pass,

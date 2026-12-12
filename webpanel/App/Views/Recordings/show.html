@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+  <link rel="stylesheet" type="text/css" href="/assets/css/recordings.css">
+  <link rel="stylesheet" type="text/css" href="/assets/css/dashboard.css">
+{% endblock %}
+
+{% block body %}
+{% if recording.recording %}
+  {% set item = recording.recording %}
+  <div class="recording-detail">
+    <div class="recording-detail-main">
+      <div class="detail-card">
+        <div class="recording-card-head">
+          <span class="mode-badge mode-{{ item.target_category }}">{{ item.target_category }}</span>
+          <span class="recording-mode">{{ item.signal_mode }}</span>
+        </div>
+        <h2>{{ item.satellite_name }}</h2>
+
+        {% if item.audio_path %}
+          <audio controls preload="none" class="detail-audio" src="/audio/{{ item.audio_path }}"></audio>
+        {% elseif item.raw_audio_path %}
+          <audio controls preload="none" class="detail-audio" src="/audio/{{ item.raw_audio_path }}"></audio>
+        {% else %}
+          <div class="weather-unavailable">{{ lang['audio_unavailable'] }}</div>
+        {% endif %}
+
+        {% if item.spectrogram_path %}
+          <div class="detail-image-block">
+            <div class="detail-label">{{ lang['spectrogram'] }}</div>
+            <img src="/images/{{ item.spectrogram_path }}" alt="{{ lang['spectrogram'] }}">
+          </div>
+        {% endif %}
+
+        {% if item.sstv_image_path %}
+          <div class="detail-image-block">
+            <div class="detail-label">{{ lang['sstv_image'] }}</div>
+            <img src="/images/{{ item.sstv_image_path }}" alt="{{ lang['sstv_image'] }}">
+          </div>
+        {% endif %}
+
+        {% if item.cw_text %}
+          <div class="detail-image-block">
+            <div class="detail-label">{{ lang['cw_text'] }}</div>
+            <pre class="cw-text">{{ item.cw_text }}</pre>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="recording-detail-side">
+      <div class="detail-card">
+        <div class="detail-label">{{ lang['details'] }}</div>
+        <table class="detail-table">
+          <tbody>
+            <tr><td>{{ lang['pass_start'] }}</td><td>{{ item.pass_start|date(constant('Config\\Config::DATETIME_FORMAT')) }}</td></tr>
+            <tr><td>{{ lang['pass_end'] }}</td><td>{% if item.pass_end %}{{ item.pass_end|date(constant('Config\\Config::DATETIME_FORMAT')) }}{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['max_elev'] }}</td><td>{% if item.max_elev != null %}{{ item.max_elev }}°{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['frequency'] }}</td><td>{% if item.downlink_freq != null %}{{ item.downlink_freq }} MHz{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['duration'] }}</td><td>{% if item.audio_duration_sec != null %}{{ item.audio_duration_sec }} s{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['sample_rate'] }}</td><td>{% if item.sample_rate != null %}{{ item.sample_rate }} Hz{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['gain'] }}</td><td>{% if item.gain != null %}{{ item.gain }}{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['device_id'] }}</td><td>{% if item.device_id != null %}{{ item.device_id }}{% else %}—{% endif %}</td></tr>
+            <tr><td>{{ lang['reception_status'] }}</td><td>{{ item.decoder_status }}</td></tr>
+            {% if item.decoder_message %}
+              <tr><td>{{ lang['decoder_message'] }}</td><td>{{ item.decoder_message }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="empty-recording">{{ lang['recording_not_found'] }}</div>
+{% endif %}
+{% endblock %}

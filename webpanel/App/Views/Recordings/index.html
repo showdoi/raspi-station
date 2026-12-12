@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+  <link rel="stylesheet" type="text/css" href="/assets/css/recordings.css">
+  <link rel="stylesheet" type="text/css" href="/assets/css/dashboard.css">
+{% endblock %}
+
+{% block body %}
+<nav aria-label="page" id="pagination" class="mb-0">
+  {% include('Captures/pagination.html') %}
+</nav>
+
+<div class="recordings-grid">
+  {% if recording.list|length <= 0 %}
+    <div class="empty-recording">{{ lang['no_recordings'] }}</div>
+  {% else %}
+    {% for recording in recording.list %}
+      <div class="recording-card">
+        <div class="recording-card-head">
+          <span class="mode-badge mode-{{ recording.target_category }}">{{ recording.target_category }}</span>
+          <span class="recording-mode">{{ recording.signal_mode }}</span>
+        </div>
+
+        <h5 class="recording-title">
+          <a href="/recordings/show?id={{ recording.id }}">{{ recording.satellite_name }}</a>
+        </h5>
+
+        <div class="recording-meta">
+          <div>{{ lang['pass_start'] }}: {{ recording.pass_start|date(constant('Config\\Config::DATETIME_FORMAT')) }}</div>
+          <div>{{ lang['max_elev'] }}: {{ recording.max_elev }}°</div>
+          <div>{{ lang['frequency'] }}: {% if recording.downlink_freq != null %}{{ recording.downlink_freq }} MHz{% else %}—{% endif %}</div>
+          <div>{{ lang['duration'] }}: {% if recording.audio_duration_sec != null %}{{ recording.audio_duration_sec }} s{% else %}—{% endif %}</div>
+        </div>
+
+        {% if recording.spectrogram_path %}
+          <img class="recording-spectrogram" src="/images/{{ recording.spectrogram_path }}" alt="{{ lang['spectrogram'] }}">
+        {% endif %}
+
+        {% if recording.audio_path %}
+          <audio controls preload="none" class="recording-audio" src="/audio/{{ recording.audio_path }}"></audio>
+        {% elseif recording.raw_audio_path %}
+          <audio controls preload="none" class="recording-audio" src="/audio/{{ recording.raw_audio_path }}"></audio>
+        {% endif %}
+
+        <div class="recording-status status-{{ recording.decoder_status }}">{{ recording.decoder_status }}</div>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<nav aria-label="page" id="pagination-bottom" class="mt-3 mb-0">
+  {% include('Captures/pagination.html') %}
+</nav>
+{% endblock %}

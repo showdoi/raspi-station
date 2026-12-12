@@ -1,0 +1,149 @@
+.recordings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.recording-card {
+  border: 1px solid #e3e8ef;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: 0 0.15rem 0.5rem rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.recording-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.recording-mode {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.recording-title {
+  margin: 0;
+}
+
+.recording-title a {
+  color: #212529;
+  text-decoration: none;
+}
+
+.recording-title a:hover {
+  color: #1c64c8;
+}
+
+.recording-meta {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: #495057;
+}
+
+.recording-spectrogram {
+  width: 100%;
+  border-radius: 0.5rem;
+  background: #111827;
+}
+
+.recording-audio,
+.detail-audio {
+  width: 100%;
+}
+
+.recording-status {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+.status-completed {
+  color: #1e7e34;
+}
+
+.status-failed {
+  color: #b02a37;
+}
+
+.empty-recording {
+  border: 1px dashed #ced4da;
+  border-radius: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  color: #6c757d;
+}
+
+.recording-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.detail-card {
+  border: 1px solid #e3e8ef;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: 0 0.15rem 0.5rem rgba(15, 23, 42, 0.08);
+}
+
+.detail-image-block {
+  margin-top: 1rem;
+}
+
+.detail-image-block img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+.detail-label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.detail-table {
+  width: 100%;
+  font-size: 0.88rem;
+}
+
+.detail-table td {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.detail-table td:first-child {
+  color: #6c757d;
+  width: 40%;
+}
+
+.cw-text {
+  background: #f8f9fa;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 992px) {
+  .recordings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recording-detail {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 576px) {
+  .recordings-grid {
+    grid-template-columns: 1fr;
+  }
+}

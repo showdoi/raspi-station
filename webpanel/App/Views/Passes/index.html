@@ -2,10 +2,53 @@
 
 {% block stylesheets %}
   <link rel="stylesheet" type="text/css" href="/assets/css/pass_list.css">
+  <link rel="stylesheet" type="text/css" href="/assets/css/dashboard.css">
 {% endblock %}
 
 {% block pre_body %}
-  <br><center><h1><strong>NOAA APT and Meteor LRPT Satellite Receiver</strong></h1></center><br>
+  <div class="station-header">
+    <div class="station-title-block">
+      <h1><strong>NOAA APT and Meteor LRPT Satellite Receiver</strong></h1>
+      <p class="station-subtitle">{{ lang['today_passes'] }}</p>
+    </div>
+
+    <div class="weather-card">
+      <div class="weather-card-title">{{ lang['local_weather'] }}</div>
+      {% if weather.available %}
+        <div class="weather-grid">
+          <div class="weather-item">
+            <span class="weather-label">{{ lang['temperature'] }}</span>
+            <span class="weather-value">{{ weather.temperature }}°C</span>
+          </div>
+          <div class="weather-item">
+            <span class="weather-label">{{ lang['humidity'] }}</span>
+            <span class="weather-value">{{ weather.humidity }}%</span>
+          </div>
+          <div class="weather-item">
+            <span class="weather-label">{{ lang['wind_speed'] }}</span>
+            <span class="weather-value">{{ weather.wind_speed }} km/h</span>
+          </div>
+          <div class="weather-item">
+            <span class="weather-label">{{ lang['pressure'] }}</span>
+            <span class="weather-value">{{ weather.pressure }} hPa</span>
+          </div>
+        </div>
+        <div class="weather-updated">{{ lang['updated_at'] }}: {{ weather.updated_at|date(constant('Config\\Config::DATETIME_FORMAT')) }}</div>
+      {% else %}
+        <div class="weather-unavailable">{{ lang['weather_unavailable'] }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if next_pass %}
+    <div class="next-pass-banner">
+      <i class="fa fa-hourglass-start"></i>
+      <span>{{ lang['next_pass'] }}: {{ next_pass.sat_name }}</span>
+      <span class="next-pass-time">{{ next_pass.pass_start|date(constant('Config\\Config::DATETIME_FORMAT')) }}</span>
+      <span class="next-pass-elev">{{ next_pass.max_elev }}°</span>
+    </div>
+  {% endif %}
+
   <div id="instruments" class="flex-container">
     {% if constant('Config\\Config::ENABLE_SATVIS') == 'true' %}
       <div id="satvis" class="d-none d-sm-block flex-child">
@@ -22,16 +65,13 @@
 {% endblock %}
 
 {% block body %}
-<center>
-      <meta http-equiv="refresh" content="300" url="https://www.timeanddate.com/scripts/sunmap.php">
-      <img src="https://www.timeanddate.com/scripts/sunmap.php?iso=&amp;earth=1" width="100%" height="100%">
-      <meta img="sunmap.php" src-equiv="refresh" content="300">
-    </center>
   <table class="table table-bordered table-sm table-striped" id="passes">
     <thead class="thead-dark">
       <tr class="text-center">
         <th scope="col">{{ lang['reception_status'] }}</th>
         <th scope="col">{{ lang['satellite'] }}</th>
+        <th scope="col">{{ lang['mode'] }}</th>
+        <th scope="col">{{ lang['frequency'] }}</th>
         <th scope="col">{{ lang['pass_start'] }}</th>
         <th scope="col">{{ lang['pass_end'] }}</th>
         <th scope="col">{{ lang['max_elev'] }}</th>
@@ -41,40 +81,29 @@
     </thead>
     <tbody>
       {% set now_ms = 'now'|date('U') %}
-      {% set cur_date = now_ms|date('m/d/y') %}
-      {% set last_date = 0 %}
 
       {% if pass.list|length <= 0 %}
         <tr>
-          <td colspan="7" class="no-passes">0 {{ lang['passes'] }}</td>
+          <td colspan="9" class="no-passes">0 {{ lang['passes'] }}</td>
         </tr>
       {% else %}
         {% for pass in pass.list %}
           {% set pass_start = pass.pass_start|date('H:i:s') %}
           {% set pass_end = pass.pass_end|date('H:i:s') %}
-          {% set cur_date = pass.pass_start|date('m/d/y') %}
           {% set pass_end_ms = pass.pass_end|date('U') %}
 
-          {% if last_date < cur_date %}
-            <tr class="date-separator">
-              <td colspan="7">{{ cur_date|date(constant('Config\\Config::PASSES_DATE_FORMAT')) }}</td>
-            </tr>
-            {% set last_date = cur_date %}
-          {% endif %}
-
           <tr{% if pass.is_active == false or pass_end_ms < now_ms %} class="inactive"{% endif %}>
-          
             <td class=
-              {% if prev_pass_end >= pass.pass_start %} 
+              {% if prev_pass_end >= pass.pass_start %}
                 "text-center conflict"
-              {% elseif now_ms > pass.pass_start and now_ms < pass.pass_end %} 
-                "text-center running" 
+              {% elseif now_ms > pass.pass_start and now_ms < pass.pass_end %}
+                "text-center running"
               {% elseif now_ms < pass.pass_start %}
-                "text-center next" 
+                "text-center next"
               {% else %}
                 "text-center no_capture"
               {% endif %}
-                >
+            >
               {% if pass.id %}
                 <i class="fa fa-check" data-toggle="tooltip" data-placement="right" title="{{ lang['completed_pass'] }}"></i>
               {% elseif now_ms > pass.pass_start and now_ms < pass.pass_end %}
@@ -83,7 +112,7 @@
                 <i class="fa fa-exclamation-triangle conflict-icon" data-toggle="tooltip" data-placement="right" title="{{ lang['conflicting_pass'] }}"></i>
               {% elseif now_ms < pass.pass_start %}
                 <i class="fa fa-hourglass-start next-icon" data-toggle="tooltip" data-placement="right" title="{{ lang['next_pass'] }}"></i>
-              {% else %}  
+              {% else %}
                 <i class="fa fa-times no_caption-icon" data-toggle="tooltip" data-placement="right" title="{{ lang['no_capture_pass'] }}"></i>
               {% endif %}
             </td>
@@ -94,15 +123,25 @@
                 {{ pass.sat_name }}
               {% endif %}
             </td>
+            <td class="text-center">
+              <span class="mode-badge mode-{{ pass.target_category|default('weather') }}">{{ pass.signal_mode|default('weather_image') }}</span>
+            </td>
+            <td class="text-center">
+              {% if pass.downlink_freq != null %}
+                {{ pass.downlink_freq }} MHz
+              {% else %}
+                —
+              {% endif %}
+            </td>
             <td class="text-center">{{ pass_start }}</td>
             <td class="text-center">{{ pass_end }}</td>
             <td class="text-center">
-              {{ pass.max_elev }}&#176;
+              {{ pass.max_elev }}°
               {% if pass.azimuth_at_max != "" %}
                 {% if pass.azimuth_at_max >= 0 and pass.azimuth_at_max <= 180 %}E{% else %}W{% endif %}
               {% endif %}
             </td>
-            <td class="text-center d-none d-sm-table-cell">{% if pass.pass_start_azimuth != "" %}{{ pass.pass_start_azimuth }}&#176;{% endif %}</td>
+            <td class="text-center d-none d-sm-table-cell">{% if pass.pass_start_azimuth != "" %}{{ pass.pass_start_azimuth }}°{% endif %}</td>
             <td class="text-center d-none d-sm-table-cell">{% if pass.direction != "" %}{{ pass.direction }}{% endif %}</td>
           </tr>
 
@@ -111,17 +150,6 @@
       {% endif %}
     </tbody>
   </table>
-  {% if constant('Config\\Config::ENABLE_CORONAL_GIF') == 'true' %}
-  <br>
-  <center>
-  <h1>Coronal Mass Ejection Activity</h1>
-  <br>
-  <img src="https://sohowww.nascom.nasa.gov/data/LATEST/current_c2.gif" height=300 style="margin-right=2em; margin-bottom:2em;">
-  <img src="https://sohowww.nascom.nasa.gov/data/LATEST/current_c3.gif" height=300 style="margin-right=2em; margin-bottom:2em;">
-  <img src="https://stereo.gsfc.nasa.gov/beacon/latest_512/ahead_cor2_latest.jpg" height=300 style="margin-right=2em; margin-bottom:2em;">
-  </center>
-  {% endif %}
-
 {% endblock %}
 
 {% block js_includes %}

@@ -144,6 +144,15 @@
     group: "{{ target_user }}"
     mode: 0775
 
+- name: create radio audio directory
+  become: yes
+  file:
+    path: "{{ audio_output }}/radio"
+    state: directory
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: 0775
+
 - name: create videos directory
   become: yes
   file:

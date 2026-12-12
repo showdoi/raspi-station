@@ -1,0 +1,145 @@
+.station-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: stretch;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.station-title-block {
+  flex: 1 1 320px;
+}
+
+.station-title-block h1 {
+  font-size: 1.45rem;
+  margin: 0.25rem 0;
+}
+
+.station-subtitle {
+  color: #6c757d;
+  margin: 0;
+}
+
+.weather-card {
+  flex: 1 1 320px;
+  border: 1px solid #e3e8ef;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: 0 0.15rem 0.5rem rgba(15, 23, 42, 0.08);
+}
+
+.weather-card-title {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.weather-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.weather-label {
+  font-size: 0.78rem;
+  color: #6c757d;
+}
+
+.weather-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.weather-updated,
+.weather-unavailable {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.next-pass-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid #cfe8ff;
+  background: #f0f8ff;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.next-pass-time,
+.next-pass-elev {
+  font-weight: 600;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.stat-card {
+  border: 1px solid #e3e8ef;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: 0 0.15rem 0.5rem rgba(15, 23, 42, 0.08);
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #e9ecef;
+  color: #343a40;
+}
+
+.mode-weather {
+  background: #e7f1ff;
+  color: #1c64c8;
+}
+
+.mode-iss {
+  background: #fff3e0;
+  color: #b45f06;
+}
+
+.mode-amateur {
+  background: #e9f7ef;
+  color: #1e7e34;
+}
+
+@media (max-width: 900px) {
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .weather-grid,
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}

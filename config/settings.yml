@@ -280,4 +280,36 @@ enable_animation: false
 disable_wifi_power_mgmt: false
 disable_at_mail: false
 
+# ISS and amateur satellite audio recording configuration.
+# Each target is scheduled independently; weather NOAA/Meteor passes use
+# the existing satellite configuration above.
+radio_targets:
+  - category: ISS
+    name: ISS
+    tle_name: ISS (ZARYA)
+    tle_file: active.txt
+    downlink_freq: 145.800
+    signal_mode: fm_voice
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+  - category: amateur
+    name: Amateur Satellite
+    tle_name: AO-XX
+    tle_file: amateur.txt
+    downlink_freq: 435.000
+    signal_mode: fm_voice
+    min_elevation: 30
+    sdr_device_id: 0
+    gain: 29.7
+    freq_offset: 0
+    bias_tee: false
+
+radio_audio:
+  sample_rate: 48000
+  wav_retention_minutes: 60
+  ogg_quality: 3
+
 ...

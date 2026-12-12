@@ -9,6 +9,34 @@
     "test_sdr_device_id":    { "type": "number" },
     "test_enable_bias_tee":  { "type": "boolean" },
     "test_freq_offset":      { "type": "number" },
+    "radio_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category":        { "type": "string", "enum": [ "ISS", "amateur" ] },
+          "name":            { "type": "string" },
+          "tle_name":        { "type": "string" },
+          "tle_file":        { "type": "string" },
+          "downlink_freq":   { "type": "number" },
+          "signal_mode":     { "type": "string" },
+          "min_elevation":   { "type": "number" },
+          "sdr_device_id":   { "type": "number" },
+          "gain":            { "type": "number" },
+          "freq_offset":     { "type": "number" },
+          "bias_tee":        { "type": "boolean" }
+        },
+        "required": [ "category", "name", "tle_name", "tle_file", "downlink_freq", "signal_mode", "min_elevation" ]
+      }
+    },
+    "radio_audio": {
+      "type": "object",
+      "properties": {
+        "sample_rate":            { "type": "number" },
+        "wav_retention_minutes":  { "type": "number" },
+        "ogg_quality":            { "type": "number" }
+      }
+    },
     "receiver_type": {
       "type": "string",
       "enum": [ "rtlsdr", "airspy_mini", "airspy_r2", "airspy_hf_plus_discovery", "hackrf", "sdrplay", "mirisdr" ]

@@ -73,7 +73,7 @@ if [ "${update_tle}" == "1" ]; then
   log "Downloading new TLE files from source" "INFO"
   wget -r "http://${tle_addr}/NORAD/elements/weather.txt" --no-check-certificate -O "${WEATHER_TXT}" >> $NOAA_LOG 2>&1
   wget -r "http://${tle_addr}/NORAD/elements/amateur.txt" --no-check-certificate -O "${AMATEUR_TXT}" >> $NOAA_LOG 2>&1
-  #wget -r "http://${tle_addr}/NORAD/elements/active.txt" --no-check-certificate -O "${ACTIVE_TXT}" >> $NOAA_LOG 2>&1
+  wget -r "http://${tle_addr}/NORAD/elements/active.txt" --no-check-certificate -O "${ACTIVE_TXT}" >> $NOAA_LOG 2>&1
 
   log "Copying TLEs for SatDump" "INFO"
   cp "${WEATHER_TXT}" "/home/$TARGET_USER/.config/satdump/satdump_tles.txt" >> $NOAA_LOG 2>&1
@@ -90,7 +90,7 @@ if [ "${update_tle}" == "1" ]; then
   grep "METEOR-M 2" $WEATHER_TXT -A 2 >> $TLE_OUTPUT
   grep "METEOR-M2 3" $WEATHER_TXT -A 2 >> $TLE_OUTPUT
   grep "METEOR-M2 4" $WEATHER_TXT -A 2 >> $TLE_OUTPUT
-elif [ ! -f $WEATHER_TXT ] || [ ! -f $AMATEUR_TXT ] || [ ! -f $TLE_OUTPUT ]; then
+elif [ ! -f $WEATHER_TXT ] || [ ! -f $AMATEUR_TXT ] || [ ! -f $ACTIVE_TXT ] || [ ! -f $TLE_OUTPUT ]; then
   log "TLE update not specified '-t' but no TLE files present - please re-run with '-t'" "INFO"
   exit 1
 else
@@ -159,6 +159,10 @@ if [ "$METEOR_M2_4_SCHEDULE" == "true" ]; then
   log "Scheduling Meteor-M2 4 captures..." "INFO"
   $NOAA_HOME/scripts/schedule_captures.sh "METEOR-M2 4" "receive_meteor.sh" $TLE_OUTPUT $start_time_ms $end_time_ms >> $NOAA_LOG 2>&1
 fi
+
+log "Scheduling ISS and amateur satellite audio recordings..." "INFO"
+$NOAA_HOME/scripts/schedule_radio_captures.sh $start_time_ms $end_time_ms >> $NOAA_LOG 2>&1
+
 log "Done scheduling jobs!" "INFO"
 
 # Check if the variable is set and true

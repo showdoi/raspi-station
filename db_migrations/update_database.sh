@@ -106,4 +106,22 @@ else
   log "  - ${script} already applied" "INFO"
 fi
 
+script="10_add_radio_pass_columns.sql"
+check=$($SQL_CMD $NOAA_HOME/db/panel.db ".schema predict_passes" | grep 'target_category')
+if [ -z "${check}" ]; then
+  log "  - applying ${script}" "INFO"
+  $SQL_CMD $NOAA_HOME/db/panel.db < $NOAA_HOME/db_migrations/$script
+else
+  log "  - ${script} already applied" "INFO"
+fi
+
+script="11_create_radio_recordings.sql"
+check=$($SQL_CMD $NOAA_HOME/db/panel.db ".schema radio_recordings" | grep 'radio_recordings')
+if [ -z "${check}" ]; then
+  log "  - applying ${script}" "INFO"
+  $SQL_CMD $NOAA_HOME/db/panel.db < $NOAA_HOME/db_migrations/$script
+else
+  log "  - ${script} already applied" "INFO"
+fi
+
 log "Schema updates complete!" "INFO"
